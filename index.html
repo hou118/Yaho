@@ -32,6 +32,7 @@ label{font-weight:700;display:block;margin:8px 0}.stats{display:grid;grid-templa
 .keypoints{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;max-height:250px;overflow:auto;margin-top:10px}.kp{font-size:13px;padding:7px 9px;background:#f4f7f4;border-radius:8px;display:flex;justify-content:space-between;gap:8px}
 .medicineGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.med{border:1px solid var(--line);border-radius:16px;padding:17px}.med h4{font-size:19px;margin:0 0 8px}.med p{margin:7px 0;line-height:1.55}.risk{display:inline-block;background:#fff0e3;color:#8a4d1e;padding:5px 9px;border-radius:20px;font-size:13px;font-weight:800}
 .historyItem{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.empty{color:var(--muted);padding:15px 0}
+@media(max-width:600px){#speakHelp,#voiceCommand,#stopSpeech{min-width:130px}.card[aria-label="語音輔助功能"] .row{width:100%}.card[aria-label="語音輔助功能"] .row button{flex:1}}
 .footer{text-align:center;color:#667771;font-size:13px;line-height:1.7;margin-top:22px}
 .modal{position:fixed;inset:0;background:#10231fcc;display:none;place-items:center;padding:18px;z-index:5}.modal.show{display:grid}.modalbox{background:white;border-radius:20px;padding:22px;max-width:480px;width:100%}.modalbox h3{margin-top:0}
 @media(max-width:780px){.grid{grid-template-columns:1fr}.welcome{align-items:flex-start}.welcome .badge{min-width:100px}.exerciseCards{grid-template-columns:1fr}.medicineGrid{grid-template-columns:1fr}.topnote{display:none}}
@@ -47,6 +48,14 @@ label{font-weight:700;display:block;margin:8px 0}.stats{display:grid;grid-templa
 <section class="welcome">
   <div><h2>今天也一起動一動！</h2><p>透過簡單運動與姿勢回饋，培養規律活動習慣。<br>開始前請確認周圍安全，必要時請家人陪同。</p></div>
   <div class="badge">👵🏻 65 歲以上<br><span style="font-size:13px;font-weight:600">友善操作介面</span></div>
+</section>
+<section class="card" aria-label="語音輔助功能" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+  <div><h3 style="margin:0 0 5px">🔊 語音小幫手</h3><div class="sub">聆聽操作提醒，也可以用簡單口令操作網站。</div><div id="voiceStatus" class="status" style="margin-top:5px">語音功能已就緒</div></div>
+  <div class="row" style="margin:0">
+    <button class="secondary" id="speakHelp">🔊 播放操作說明</button>
+    <button class="primary" id="voiceCommand">🎤 開始說話</button>
+    <button class="danger" id="stopSpeech">🔇 停止語音</button>
+  </div>
 </section>
 <nav class="tabs" aria-label="主要功能">
   <button class="tab active" data-tab="training">🏃 運動偵測</button>
@@ -103,13 +112,13 @@ label{font-weight:700;display:block;margin:8px 0}.stats{display:grid;grid-templa
    <div class="stat"><strong id="todayTotal">0</strong><span>今日累計次數</span></div>
    <div class="stat"><strong id="todayPercent">0%</strong><span>目標完成率</span></div>
   </div><div class="progress"><div id="recordBar"></div></div><p class="sub">完成率達 100% 即代表達成自行設定的每日目標。</p></div>
-  <div class="card"><h3>📝 儲存本次紀錄</h3><p class="sub">每次運動結束後，可將本次次數與運動項目儲存至本機。</p><button class="primary" id="saveSession">儲存本次運動</button><div class="status" id="saveStatus"></div></div>
+  <div class="card"><h3>📝 儲存本次紀錄</h3><p class="sub">每次運動結束後，可將本次次數與運動項目儲存至本機。</p><button class="primary" id="saveSession" disabled>儲存本次運動</button><div class="status" id="saveStatus"></div></div>
  </div>
  <div class="card"><h3>歷史運動紀錄</h3><div id="historyList" class="empty">目前尚無紀錄。</div><button class="danger" id="clearHistory" style="margin-top:14px">清除本機紀錄</button></div>
 </section>
 
 <section id="medicine" class="panel">
- <div class="card"><h3>💊 藥物與活動安全</h3><p class="sub">部分藥物可能造成頭暈、嗜睡、姿勢性低血壓或低血糖，增加活動時跌倒的風險。以下為一般衛教資訊，實際情況仍須依個人處方及醫療專業人員評估。</p>
+ <div class="card"><h3>💊 藥物與活動安全</h3><button class="secondary" id="speakMedicine">🔊 聆聽藥物安全衛教</button><p class="sub">部分藥物可能造成頭暈、嗜睡、姿勢性低血壓或低血糖，增加活動時跌倒的風險。以下為一般衛教資訊，實際情況仍須依個人處方及醫療專業人員評估。</p>
  <div class="medicineGrid">
   <article class="med"><h4>🌙 鎮靜安眠藥</h4><span class="risk">嗜睡／反應變慢</span><p><b>可能影響：</b>嗜睡、頭暈、步態不穩，部分藥物可能影響隔天精神與平衡。</p><p><b>活動提醒：</b>服藥後避免夜間自行起身運動；白天若仍昏沉，先暫停活動並尋求協助。</p><p><b>用藥注意：</b>依醫囑於指定時間使用，避免自行加量，也不要與酒精併用。</p></article>
   <article class="med"><h4>❤️ 降血壓藥</h4><span class="risk">頭暈／姿勢性低血壓</span><p><b>可能影響：</b>部分藥物可能使血壓降低，起身過快時出現頭暈或眼前發黑。</p><p><b>活動提醒：</b>從躺姿或坐姿起身時分段慢慢來；若頭暈，立即坐下或躺下。</p><p><b>用藥注意：</b>規律量測並記錄血壓，勿自行停藥或調整劑量。</p></article>
@@ -143,6 +152,54 @@ const EDGES = [[0,1],[0,2],[1,3],[2,4],[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,
 const mapIndex = COCO.map(x=>x[1]);
 const names = {knee:"原地抬腿",arm:"手臂伸展",sit:"坐站運動"};
 let landmarker=null, stream=null, running=false, lastVideoTime=-1, raf=0, selected="knee", reps=0, phase="down", lastCountAt=0, lastFeedback="";
+// 原地抬腿以使用者自然站立時的膝蓋位置作為個人基準。
+let kneeBaseline={left:null,right:null}, baselineSamples={left:[],right:[]}, kneeBaselineReady=false;
+
+let speechRecognition = null;
+let isListening = false;
+const speechAvailable = ("speechSynthesis" in window);
+function speak(text){
+  if(!speechAvailable){ $("voiceStatus").textContent="此瀏覽器不支援語音播報。"; return; }
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang="zh-TW"; utter.rate=0.88; utter.pitch=1; utter.volume=1;
+  const voices=window.speechSynthesis.getVoices();
+  const zhVoice=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith("zh-tw"))||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith("zh"));
+  if(zhVoice) utter.voice=zhVoice;
+  utter.onstart=()=> $("voiceStatus").textContent="正在播放語音…";
+  utter.onend=()=> $("voiceStatus").textContent="語音播放完成";
+  utter.onerror=()=> $("voiceStatus").textContent="語音播放未成功，請再試一次。";
+  window.speechSynthesis.speak(utter);
+}
+function stopSpeaking(){if(speechAvailable)window.speechSynthesis.cancel();$("voiceStatus").textContent="已停止語音";}
+function startVoiceRecognition(){
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognition){$("voiceStatus").textContent="此瀏覽器不支援語音辨識，請使用 Android Chrome 或畫面按鈕。";return;}
+  if(isListening&&speechRecognition){speechRecognition.stop();return;}
+  speechRecognition=new Recognition();speechRecognition.lang="zh-TW";speechRecognition.continuous=false;speechRecognition.interimResults=false;
+  speechRecognition.onstart=()=>{isListening=true;$("voiceCommand").textContent="🎤 正在聆聽…";$("voiceStatus").textContent="請說出指令，例如：開始運動。";};
+  speechRecognition.onresult=e=>{const phrase=e.results[0][0].transcript.trim();$("voiceStatus").textContent="聽到：「"+phrase+"」";handleVoiceCommand(phrase);};
+  speechRecognition.onerror=e=>$("voiceStatus").textContent="語音辨識遇到問題："+e.error+"。也可以使用畫面按鈕。";
+  speechRecognition.onend=()=>{isListening=false;$("voiceCommand").textContent="🎤 開始說話";};
+  try{speechRecognition.start();}catch(e){$("voiceStatus").textContent="無法啟動麥克風，請確認網站權限。";}
+}
+function handleVoiceCommand(raw){
+  const t=raw.replace(/[，。！？\s]/g,"");
+  if(t.includes("開始")&&(t.includes("運動")||t.includes("相機"))){speak("好的，準備開始運動。請確認周圍安全，並將全身放入鏡頭。");if(!running)startCamera();}
+  else if(t.includes("停止")||t.includes("關閉相機")){stopCamera();speak("已停止相機。請注意安全。");}
+  else if(t.includes("下一個")||t.includes("換運動")){const order=["knee","arm","sit"];const next=order[(order.indexOf(selected)+1)%order.length];setExercise(next);speak("已切換為"+names[next]+"。");}
+  else if(t.includes("幾次")||t.includes("次數")||t.includes("運動紀錄")){speak("你今天累計完成"+todayCount()+"次運動。本次完成"+reps+"次。每日目標是"+goal+"次。");}
+  else if(t.includes("藥物")||t.includes("衛教")){document.querySelector('[data-tab="medicine"]').click();speak("藥物安全提醒。鎮靜安眠藥可能造成嗜睡及步態不穩；降血壓藥可能造成起身頭暈；部分降血糖藥可能造成低血糖；利尿劑可能增加頻尿及脫水風險。請勿自行停藥或調整劑量。");}
+  else if(t.includes("抬腿")){setExercise("knee");speak("已選擇原地抬腿。請扶穩椅背再開始。");}
+  else if(t.includes("手臂")||t.includes("伸展")){setExercise("arm");speak("已選擇手臂伸展。請在舒適範圍內慢慢活動。");}
+  else if(t.includes("坐站")||t.includes("椅子")){setExercise("sit");speak("已選擇坐站運動。請使用穩固的椅子，必要時請家人陪同。");}
+  else{speak("抱歉，我沒有聽懂。你可以說開始運動、停止運動、下一個運動、今天運動幾次，或播放藥物衛教。");}
+}
+$("speakHelp").addEventListener("click",()=>speak("歡迎使用智慧藥事照護銀髮族運動姿勢偵測系統。請先選擇運動，再按開啟相機並開始。你也可以按下麥克風，說開始運動、停止運動、下一個運動、今天運動幾次，或播放藥物衛教。"));
+$("voiceCommand").addEventListener("click",startVoiceRecognition);
+$("stopSpeech").addEventListener("click",()=>{stopSpeaking();if(isListening&&speechRecognition)speechRecognition.stop();});
+$("speakMedicine")?.addEventListener("click",()=>speak("藥物安全衛教。鎮靜安眠藥可能造成嗜睡、頭暈及步態不穩。降血壓藥可能造成血壓降低，起身過快時頭暈。部分降血糖藥可能造成低血糖，請留意發抖、冒冷汗及心悸。利尿劑可能增加排尿，也可能造成脫水或頭暈。運動中若不舒服請停止活動。請依照醫囑用藥，不可自行停藥或調整劑量。"));
+
 let goal = Number(localStorage.getItem("silver_goal") || 20);
 let daily = JSON.parse(localStorage.getItem("silver_daily") || "{}");
 let sessions = JSON.parse(localStorage.getItem("silver_sessions") || "[]");
@@ -156,11 +213,14 @@ function updateProgress(){
  $("progressText").textContent=`本次 ${reps} 次 · 今日累計 ${n} 次 · 今日目標 ${pct}%`;
 }
 function setFeedback(t){if(t!==lastFeedback){$("feedback").textContent=t;lastFeedback=t}}
+function updateSaveButton(){ $("saveSession").disabled = reps < 1; }
 function setExercise(ex){
- selected=ex; reps=0; phase="down"; $("count").textContent="0";
+ selected=ex; reps=0; phase="down"; $("count").textContent="0"; updateSaveButton();
+ if(ex==="knee"){kneeBaseline={left:null,right:null};baselineSamples={left:[],right:[]};kneeBaselineReady=false;}
  $("currentExercise").textContent=names[ex];
  document.querySelectorAll(".exercise").forEach(b=>b.classList.toggle("selected",b.dataset.ex===ex));
- setFeedback(ex==="knee"?"站穩並扶著穩固椅背，左右膝輪流緩慢抬起，不需抬得太高。":ex==="arm"?"肩膀放鬆，手臂向上伸展至舒適高度，再慢慢放下，避免疼痛。":"使用穩固、有靠背的椅子，雙腳踩穩，必要時扶手或請家人陪同。");
+ setFeedback(ex==="knee"?"站穩並扶著穩固椅背。系統會先記錄您的自然站立膝蓋位置，抬高約 0.4 個大腿長即可計次，不必勉強抬高。":ex==="arm"?"肩膀放鬆，手臂向上伸展至舒適高度，再慢慢放下，避免疼痛。":"使用穩固、有靠背的椅子，雙腳踩穩，必要時扶手或請家人陪同。");
+ if(typeof speak==="function") speak("目前選擇"+names[ex]+"。"+$("feedback").textContent);
 }
 document.querySelectorAll(".exercise").forEach(b=>b.addEventListener("click",()=>setExercise(b.dataset.ex)));
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
@@ -184,11 +244,45 @@ function countRep(lm){
  const now=performance.now(); if(now-lastCountAt<650)return;
  let message="",trigger=false;
  if(selected==="knee"){
-   const l=visible(lm,25)&&visible(lm,23)&&lm[25].y<lm[23].y-.045;
-   const r=visible(lm,26)&&visible(lm,24)&&lm[26].y<lm[24].y-.045;
-   const up=l||r;
-   if(up){message="很好！膝蓋抬起，請保持身體穩定。";if(phase==="down"){phase="up";}}
-   else {message="慢慢放下腳，再準備下一次。";if(phase==="up"){phase="down";trigger=true;}}
+   // 以膝蓋—髖部距離估算大腿長度；站穩時先收集個人基準。
+   const sides=[
+     {key:"left",hip:23,knee:25,ankle:27},
+     {key:"right",hip:24,knee:26,ankle:28}
+   ];
+   sides.forEach(s=>{
+     if(!kneeBaseline[s.key] && visible(lm,s.hip)&&visible(lm,s.knee)&&visible(lm,s.ankle)){
+       const legAngle=getPoseAngle(lm,s.hip,s.knee,s.ankle);
+       const thighLength=Math.hypot(lm[s.hip].x-lm[s.knee].x,lm[s.hip].y-lm[s.knee].y);
+       // 只有接近自然站直的腿才納入基準，避免把抬腿姿勢當成起始位置。
+       if(legAngle!==null && legAngle>150 && thighLength>0.035){
+         baselineSamples[s.key].push({kneeY:lm[s.knee].y,thighLength});
+         if(baselineSamples[s.key].length>=12){
+           const samples=baselineSamples[s.key].slice(-12);
+           kneeBaseline[s.key]={
+             kneeY:samples.reduce((sum,v)=>sum+v.kneeY,0)/samples.length,
+             thighLength:samples.reduce((sum,v)=>sum+v.thighLength,0)/samples.length
+           };
+         }
+       }
+     }
+   });
+   kneeBaselineReady=!!(kneeBaseline.left||kneeBaseline.right);
+   if(!kneeBaselineReady){
+     message="請先自然站直並扶穩椅背，系統正在記錄您的站立膝蓋位置。";
+   }else{
+     const raised=sides.some(s=>{
+       const base=kneeBaseline[s.key];
+       return !!base && visible(lm,s.hip)&&visible(lm,s.knee) &&
+         lm[s.knee].y < base.kneeY - 0.4*base.thighLength;
+     });
+     if(raised){
+       message="很好！膝蓋已比您的站立基準抬高約 0.4 個大腿長，請保持平衡。";
+       if(phase==="down"){phase="up";}
+     }else{
+       message="慢慢放下腳，回到自然站立位置，再準備下一次。";
+       if(phase==="up"){phase="down";trigger=true;}
+     }
+   }
  }else if(selected==="arm"){
    const left=visible(lm,11)&&visible(lm,15)&&lm[15].y<lm[11].y-.05;
    const right=visible(lm,12)&&visible(lm,16)&&lm[16].y<lm[12].y-.05;
@@ -207,7 +301,9 @@ function countRep(lm){
    if(trunk!==null&&trunk<45)message="請避免過度前傾，動作放慢並注意平衡。";
  }
  setFeedback(message);
- if(trigger){reps++;lastCountAt=now;$("count").textContent=reps;daily[dateKey()]=todayCount()+1;localStorage.setItem("silver_daily",JSON.stringify(daily));updateProgress();}
+ if(trigger){reps++;lastCountAt=now;$("count").textContent=reps;updateSaveButton();daily[dateKey()]=todayCount()+1;localStorage.setItem("silver_daily",JSON.stringify(daily));updateProgress();
+   if(reps%5===0) speak("做得很好！本次已完成"+reps+"次，請記得保持呼吸並注意平衡。");
+ }
 }
 function drawPose(lm){
  const w=canvas.width=video.videoWidth, h=canvas.height=video.videoHeight;
@@ -223,7 +319,10 @@ function drawPose(lm){
    ctx.beginPath();ctx.arc(x,y,Math.max(5,w/105),0,Math.PI*2);ctx.fill();
    ctx.strokeStyle="#173b32";ctx.lineWidth=2;ctx.stroke();
    ctx.font=`bold ${Math.max(13,w/65)}px sans-serif`;ctx.fillStyle="#ffffff";ctx.strokeStyle="#173b32";ctx.lineWidth=3;
-   const label=`${idx} ${name}`;ctx.strokeText(label,x+7,y-8);ctx.fillText(label,x+7,y-8);
+   const label=`${idx} ${name}`;
+   // canvas 本身會配合自拍鏡像；文字先反向繪製，經 CSS 鏡像後才會正常閱讀。
+   ctx.save();ctx.translate(x-7,y-8);ctx.scale(-1,1);ctx.textAlign="left";
+   ctx.strokeText(label,0,0);ctx.fillText(label,0,0);ctx.restore();
  });
  const list=COCO.map(([name,i],idx)=>{
    const p=lm[i],v=p?(p.visibility??1):0;
@@ -278,13 +377,30 @@ function stopCamera(){
 }
 $("startCam").onclick=startCamera;$("stopCam").onclick=stopCamera;
 $("saveSession").onclick=()=>{
- if(reps<1){$("saveStatus").textContent="本次尚未完成動作，暫無可儲存次數。";return}
- sessions.unshift({date:new Date().toLocaleString("zh-TW"),exercise:names[selected],count:reps});
+ if(reps<1){$("saveStatus").textContent="本次尚未完成動作，暫無可儲存次數。";updateSaveButton();return}
+ const savedCount=reps;
+ sessions.unshift({date:new Date().toLocaleString("zh-TW"),exercise:names[selected],count:savedCount});
  sessions=sessions.slice(0,100);localStorage.setItem("silver_sessions",JSON.stringify(sessions));
- $("saveStatus").textContent=`已儲存：${names[selected]} ${reps} 次`;renderHistory();
+ // 儲存成功後立即歸零並停用按鈕，避免同一批次數被重複儲存。
+ reps=0;phase="down";$("count").textContent="0";updateProgress();updateSaveButton();
+ $("saveStatus").textContent=`已儲存：${names[selected]} ${savedCount} 次；本次計數已歸零。`;renderHistory();
 };
 function renderHistory(){
- $("historyList").innerHTML=sessions.length?sessions.map(s=>`<div class="historyItem"><span><b>${s.exercise}</b><br><small class="sub">${s.date}</small></span><b>${s.count} 次</b></div>`).join(""):'<div class="empty">目前尚無紀錄。</div>';
+ const container=$("historyList");
+ container.replaceChildren();
+ if(!sessions.length){
+   const empty=document.createElement("div");empty.className="empty";empty.textContent="目前尚無紀錄。";container.appendChild(empty);return;
+ }
+ sessions.forEach(s=>{
+   const row=document.createElement("div");row.className="historyItem";
+   const info=document.createElement("span");
+   const exercise=document.createElement("b");exercise.textContent=String(s.exercise??"運動");
+   const br=document.createElement("br");
+   const date=document.createElement("small");date.className="sub";date.textContent=String(s.date??"");
+   info.append(exercise,br,date);
+   const count=document.createElement("b");count.textContent=String(Number(s.count)||0)+" 次";
+   row.append(info,count);container.appendChild(row);
+ });
 }
 $("clearHistory").onclick=()=>{
  if(confirm("確定清除所有歷史運動紀錄？")){sessions=[];localStorage.removeItem("silver_sessions");renderHistory();}
