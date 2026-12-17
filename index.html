@@ -21,7 +21,7 @@ main{max-width:1180px;margin:auto;padding:22px 18px 55px}
 .grid{display:grid;grid-template-columns:1.25fr .75fr;gap:18px}.card{background:white;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 5px 18px #264d3b08;margin-bottom:18px}
 .card h3{margin:0 0 14px;font-size:21px}.sub{color:var(--muted);font-size:15px;line-height:1.55}
 .cameraBox{position:relative;background:#172622;border-radius:16px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
-video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}canvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none}
+video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .camPlaceholder{position:absolute;color:white;text-align:center;padding:20px;line-height:1.7}.camPlaceholder .emoji{font-size:45px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}.primary{background:var(--green);color:white}.secondary{background:var(--green2);color:var(--green)}.danger{background:#fae9e7;color:#963c35}.primary:disabled{opacity:.5;cursor:not-allowed}
 select,input[type=number]{border:1px solid #cbd9d2;border-radius:12px;padding:12px;background:white;color:var(--ink);min-height:48px}
@@ -309,20 +309,27 @@ function drawPose(lm){
  const w=canvas.width=video.videoWidth, h=canvas.height=video.videoHeight;
  ctx.clearRect(0,0,w,h);
  const good=i=>visible(lm,i);
+ // 攝影機畫面由 video 的 CSS 鏡像；Canvas 不再鏡像，
+ // 因此在繪製骨架時自行反轉 X 座標，文字就能保持正常閱讀方向。
+ const screenX=i=>(1-lm[i].x)*w;
  ctx.lineWidth=Math.max(3,w/240);ctx.strokeStyle="#58e0ae";ctx.fillStyle="#ffcf70";
  EDGES.forEach(([a,b])=>{
    const ia=mapIndex[a],ib=mapIndex[b];if(!good(ia)||!good(ib))return;
-   ctx.beginPath();ctx.moveTo(lm[ia].x*w,lm[ia].y*h);ctx.lineTo(lm[ib].x*w,lm[ib].y*h);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(screenX(ia),lm[ia].y*h);ctx.lineTo(screenX(ib),lm[ib].y*h);ctx.stroke();
  });
  COCO.forEach(([name,i],idx)=>{
-   if(!good(i))return;const p=lm[i],x=p.x*w,y=p.y*h;
+   if(!good(i))return;
+   const p=lm[i],x=screenX(i),y=p.y*h;
    ctx.beginPath();ctx.arc(x,y,Math.max(5,w/105),0,Math.PI*2);ctx.fill();
    ctx.strokeStyle="#173b32";ctx.lineWidth=2;ctx.stroke();
-   ctx.font=`bold ${Math.max(13,w/65)}px sans-serif`;ctx.fillStyle="#ffffff";ctx.strokeStyle="#173b32";ctx.lineWidth=3;
+   ctx.font=`bold ${Math.max(13,w/65)}px sans-serif`;
+   ctx.fillStyle="#ffffff";ctx.strokeStyle="#173b32";ctx.lineWidth=3;
    const label=`${idx} ${name}`;
-   // canvas 本身會配合自拍鏡像；文字先反向繪製，經 CSS 鏡像後才會正常閱讀。
-   ctx.save();ctx.translate(x-7,y-8);ctx.scale(-1,1);ctx.textAlign="left";
-   ctx.strokeText(label,0,0);ctx.fillText(label,0,0);ctx.restore();
+   // Canvas 本身沒有鏡像，直接正常繪製文字。
+   ctx.textAlign="left";
+   const labelX=Math.min(Math.max(4,x+8),Math.max(4,w-ctx.measureText(label).width-4));
+   ctx.strokeText(label,labelX,y-8);
+   ctx.fillText(label,labelX,y-8);
  });
  const list=COCO.map(([name,i],idx)=>{
    const p=lm[i],v=p?(p.visibility??1):0;
